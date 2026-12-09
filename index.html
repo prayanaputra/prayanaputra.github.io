@@ -4,259 +4,336 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Katrol Nilai Engineering Simulation V3</title>
+<title>Katrol Nilai V4</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5fa;color:#1d2939;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f4f9;color:#1e293b;font-family:Arial,sans-serif}
 header{background:#172d4e;color:white;padding:24px}
 header h1{margin:0;font-size:23px}
 header p{font-size:13px;color:#cbd5e1}
-main{max-width:1250px;margin:auto;padding:18px}
-.card{background:white;border-radius:13px;padding:18px;margin-bottom:16px;box-shadow:0 2px 9px #00000009}
-h2{font-size:17px;margin-top:0}
-.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
-button{padding:11px 14px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+main{max-width:1250px;margin:auto;padding:16px}
+.card{background:white;border-radius:13px;padding:18px;margin-bottom:15px;box-shadow:0 2px 9px #0000000a}
+h2{font-size:17px;margin:0 0 14px}
+.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{border:0;padding:11px 14px;border-radius:8px;font-weight:bold;cursor:pointer}
 .primary,.tab.active{background:#203b64;color:white}
 .tab{background:#e2e8f0;color:#334155}
 .green{background:#16845b;color:white}
+.orange{background:#c27b19;color:white}
 .gray{background:#e2e8f0;color:#334155}
 .red{background:#b42318;color:white}
-input,textarea,select{width:100%;padding:10px;border:1px solid #d5dce6;border-radius:7px}
+input,textarea,select{width:100%;padding:10px;border:1px solid #d5dce6;border-radius:7px;font-size:14px}
 label{font-size:12px;color:#64748b;display:block;margin-bottom:5px}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .stat{background:#f1f5f9;padding:13px;border-radius:9px}
 .stat small{color:#64748b}.stat strong{display:block;font-size:22px;margin-top:5px}
-.note{font-size:12px;color:#64748b;line-height:1.6}
 .tablewrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;min-width:1100px;font-size:12px}
 th,td{border-bottom:1px solid #e5eaf0;padding:9px;text-align:center}
 th{background:#f1f5f9}
 td input{min-width:48px;text-align:center;padding:7px}
+.note{font-size:12px;color:#64748b;line-height:1.6}
 .hidden{display:none}
 @media(max-width:700px){.grid,.stats{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
 <header>
-<h1>📊 KATROL NILAI</h1>
-<p>ENGINEERING SIMULATION V3 · BULK IMPORT · SCORE ANALYTICS</p>
+<h1>📊 KATROL NILAI V4</h1>
+<p>AUTO GENERATOR · BULK IMPORT · DECISION ENGINE</p>
 </header>
 <main>
 <div class="tabs">
-<button class="tab active" onclick="show('main',this)">SHEET 1 · GENERATOR</button>
-<button class="tab" onclick="show('check',this)">SHEET 2 · CHECKLIST</button>
+<button class="tab active" onclick="showTab('generator',this)">SHEET 1 · GENERATOR</button>
+<button class="tab" onclick="showTab('checklist',this)">SHEET 2 · CHECKLIST</button>
 </div>
 
-<section id="main">
+<section id="generator">
 <div class="card">
-<h2>01. Import Data Siswa</h2>
-<p class="note">Format dua kolom: Nama Siswa dan NR Lama. Bisa langsung salin dari Excel atau Google Sheets.</p>
+<h2>01 · Import Data Siswa</h2>
+<p class="note">Format: Nama Siswa [TAB] NR Lama. Bisa paste langsung dari Excel/Google Sheets.</p>
 <textarea id="bulk" rows="6" placeholder="Nama Siswa&#9;NR Lama&#10;Siswa 1&#9;85&#10;Siswa 2&#9;88"></textarea>
 <div class="actions">
 <button class="primary" onclick="importBulk()">IMPORT SEMUA</button>
-<button class="gray" onclick="template()">UNDUH TEMPLATE</button>
-<button class="gray" onclick="document.getElementById('bulk').value=''">BERSIHKAN</button>
+<button class="gray" onclick="downloadTemplate()">TEMPLATE CSV</button>
 </div>
 <label>Upload CSV</label>
-<input type="file" accept=".csv,.txt" onchange="upload(this)">
+<input type="file" accept=".csv,.txt" onchange="uploadCSV(this)">
 <div id="message" class="note"></div>
 </div>
 
 <div class="card">
-<h2>02. Tambah Manual</h2>
+<h2>02 · Tambah Manual</h2>
 <div class="grid">
-<div style="grid-column:span 2"><label>Nama</label><input id="name" placeholder="Nama siswa"></div>
+<div style="grid-column:span 2">
+<label>Nama Siswa</label><input id="name" placeholder="Nama siswa">
+</div>
 <div><label>NR Lama</label><input id="target" type="number" min="0" max="100"></div>
-<div style="display:flex;align-items:end"><button class="primary" style="width:100%" onclick="addManual()">TAMBAH</button></div>
+<div style="display:flex;align-items:end">
+<button class="primary" style="width:100%" onclick="addManual()">TAMBAH</button>
+</div>
 </div>
 </div>
 
 <div class="card">
-<h2>03. Dashboard</h2>
+<h2>03 · Dashboard</h2>
 <div class="stats">
 <div class="stat"><small>Total Siswa</small><strong id="count">0</strong></div>
 <div class="stat"><small>Rata-rata NR Lama</small><strong id="oldAvg">0</strong></div>
-<div class="stat"><small>Data Lengkap</small><strong id="complete">0</strong></div>
-<div class="stat"><small>Data Simulasi</small><strong id="generated">0</strong></div>
+<div class="stat"><small>Sudah Dinilai</small><strong id="complete">0</strong></div>
+<div class="stat"><small>Diputuskan</small><strong id="decided">0</strong></div>
 </div>
+<div class="actions" style="margin-top:15px">
+<button class="green" onclick="generateAll()">GENERATE DATA SIMULASI</button>
+<button class="gray" onclick="exportCSV()">EXPORT CSV</button>
+<button class="red" onclick="clearAll()">HAPUS SEMUA</button>
+</div>
+<p class="note">Generate menghasilkan data sintetis untuk uji algoritma. Hasilnya bukan nilai asesmen aktual.</p>
 </div>
 
 <div class="card">
-<h2>04. Tabel Nilai</h2>
+<h2>04 · Hasil Generator</h2>
 <label>Cari siswa</label>
 <input id="search" placeholder="Cari nama..." oninput="render()">
-<div class="actions">
-<button class="green" onclick="exportCSV()">EXPORT CSV</button>
-<button class="red" onclick="removeAll()">HAPUS SEMUA</button>
-</div>
 <div class="tablewrap">
 <table>
-<thead>
-<tr>
+<thead><tr>
 <th>Nama</th><th>NR Lama</th>
 <th>F1</th><th>F2</th><th>F3</th><th>NAF</th>
 <th>S1</th><th>S2</th><th>S3</th><th>NAS</th>
-<th>STS Sim.</th><th>SAS Sim.</th><th>NR Sim.</th>
-<th>Status</th><th>Aksi</th>
-</tr>
-</thead>
+<th>STS</th><th>SAS</th><th>NR</th><th>Status</th>
+</tr></thead>
 <tbody id="rows"></tbody>
 </table>
 </div>
-<p class="note">Nilai simulasi dihasilkan untuk keperluan pengujian algoritma dan pembelajaran. Nilai asesmen aktual harus dicatat secara terpisah.</p>
 </div>
 </section>
 
-<section id="check" class="hidden">
+<section id="checklist" class="hidden">
 <div class="card">
-<h2>05. Checklist Keputusan Rapor</h2>
-<p class="note">Pilihan NAIK atau TETAP diisi manual.</p>
-<button class="green" onclick="exportCheck()">EXPORT CHECKLIST CSV</button>
-<div class="tablewrap" style="margin-top:14px">
-<table style="min-width:600px">
-<thead><tr><th>No</th><th>Nama</th><th>NR Lama</th><th>NR Simulasi</th><th>Keputusan</th></tr></thead>
+<h2>05 · Keputusan Akhir</h2>
+<p class="note">Pilih NAIKKAN 1 atau PERTAHANKAN untuk setiap siswa. Keputusan ini hanya mengubah NR final pada dataset simulasi, bukan nilai komponen asesmen.</p>
+<div class="actions">
+<button class="green" onclick="exportChecklist()">EXPORT CHECKLIST CSV</button>
+</div>
+<div class="tablewrap">
+<table style="min-width:700px">
+<thead><tr><th>No.</th><th>Nama</th><th>NR Lama</th><th>NR Simulasi</th><th>Keputusan</th><th>NR Final</th></tr></thead>
 <tbody id="checkRows"></tbody>
 </table>
 </div>
 </div>
 </section>
 </main>
-<script>
-let data=[],idSeq=1;
-const valid=n=>Number.isInteger(n)&&n>=0&&n<=100;
 
-function show(id,btn){
- document.getElementById('main').classList.toggle('hidden',id!=='main');
- document.getElementById('check').classList.toggle('hidden',id!=='check');
+<script>
+let students=[];
+let sequence=1;
+
+function showTab(id,btn){
+ document.getElementById('generator').classList.toggle('hidden',id!=='generator');
+ document.getElementById('checklist').classList.toggle('hidden',id!=='checklist');
  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
  btn.classList.add('active');
 }
 
+function valid(n){return Number.isInteger(n)&&n>=0&&n<=100}
+
 function add(name,target){
  name=name.trim();
  if(!name||!valid(target))return false;
- if(data.some(x=>x.name.toLowerCase()===name.toLowerCase()))return false;
- data.push({id:idSeq++,name,target,f:[null,null,null],s:[null,null,null],decision:''});
+ if(students.some(x=>x.name.toLowerCase()===name.toLowerCase()))return false;
+ students.push({
+ id:sequence++,name,target,
+ f:[null,null,null],s:[null,null,null],
+ sts:null,sas:null,decision:''
+ });
  return true;
 }
 
 function parse(line){
- let a=line.includes('\t')?line.split('\t'):line.split(',');
- return a.map(x=>x.trim().replace(/^"|"$/g,''));
+ return (line.includes('\t')?line.split('\t'):line.split(','))
+ .map(x=>x.trim().replace(/^"|"$/g,''));
 }
 
 function importBulk(){
- let lines=document.getElementById('bulk').value.trim().split(/\r?\n/);
- let ok=0,bad=0;
+ const lines=document.getElementById('bulk').value.trim().split(/\r?\n/);
+ let added=0,skipped=0;
  lines.forEach((line,i)=>{
   if(!line.trim())return;
-  let p=parse(line),n=Number(p[1]);
+  const p=parse(line);
   if(i===0&&/nama|name/i.test(p[0]))return;
-  add(p[0],n)?ok++:bad++;
+  if(add(p[0],Number(p[1])))added++;else skipped++;
  });
- document.getElementById('message').textContent=`Berhasil: ${ok}. Dilewati: ${bad}.`;
+ document.getElementById('message').textContent=
+ `Berhasil mengimpor ${added} siswa. ${skipped} baris dilewati.`;
  render();
 }
 
-function upload(el){
- let f=el.files[0];if(!f)return;
- let r=new FileReader();
- r.onload=()=>{document.getElementById('bulk').value=r.result;importBulk();el.value=''};
- r.readAsText(f);
+function uploadCSV(el){
+ const file=el.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ document.getElementById('bulk').value=reader.result;
+ importBulk();el.value='';
+ };
+ reader.readAsText(file);
 }
 
 function addManual(){
- let n=document.getElementById('name').value;
- let t=Number(document.getElementById('target').value);
- if(!add(n,t)){alert('Periksa nama, NR 0–100, atau duplikasi.');return}
+ const name=document.getElementById('name').value;
+ const target=Number(document.getElementById('target').value);
+ if(!add(name,target)){alert('Nama duplikat atau NR tidak valid.');return}
  document.getElementById('name').value='';
  document.getElementById('target').value='';
  render();
 }
 
-function calculate(x){
- if(!x.f.every(v=>valid(v))||!x.s.every(v=>valid(v)))return null;
- let naf=x.f.reduce((a,b)=>a+b,0)/3;
- let nas=x.s.reduce((a,b)=>a+b,0)/3;
- return {naf,nas};
-}
+// Generator dataset sintetis untuk pengujian algoritma.
+// Data komponen aktual tidak pernah ditimpa.
+function generateAll(){
+ if(!students.length){alert('Import siswa terlebih dahulu.');return}
+ if(!confirm('Buat dataset sintetis baru untuk pengujian?'))return;
 
-function edit(id,type,i,v){
- let x=data.find(d=>d.id===id);
- let n=v===''?null:Number(v);
- if(n!==null&&!valid(n)){alert('Nilai harus bulat 0–100');render();return}
- x[type][i]=n;
+ students.forEach(x=>{
+  x.f=Array.from({length:3},()=>randomScore());
+  x.s=Array.from({length:3},()=>randomScore());
+  x.sts=randomScore();
+  x.sas=randomScore();
+  x.decision='';
+ });
  render();
 }
 
-function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function randomScore(){
+ return Math.floor(55+Math.random()*46);
+}
+
+function calculate(x){
+ if(!x.f.every(v=>valid(v))||!x.s.every(v=>valid(v))||
+ !valid(x.sts)||!valid(x.sas))return null;
+
+ const naf=x.f.reduce((a,b)=>a+b,0)/3;
+ const nas=x.s.reduce((a,b)=>a+b,0)/3;
+ const nr=Math.round((2*nas+x.sts+x.sas)/3);
+ return {naf,nas,nr};
+}
+
+function editScore(id,type,index,value){
+ const x=students.find(s=>s.id===id);
+ const n=value===''?null:Number(value);
+ if(n!==null&&!valid(n)){alert('Nilai harus bulat 0–100.');render();return}
+ if(type==='sts'||type==='sas')x[type]=n;
+ else x[type][index]=n;
+ render();
+}
+
+function setDecision(id,value){
+ const x=students.find(s=>s.id===id);
+ x.decision=value;
+ render();
+}
+
+function finalScore(x){
+ const r=calculate(x);
+ if(!r||!x.decision)return null;
+ return x.decision==='NAIKKAN 1'?Math.min(100,r.nr+1):r.nr;
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ })[c]);
 }
 
 function render(){
- let rows=document.getElementById('rows');
- let checks=document.getElementById('checkRows');
+ const rows=document.getElementById('rows');
+ const checks=document.getElementById('checkRows');
  rows.innerHTML='';checks.innerHTML='';
- let q=document.getElementById('search').value.toLowerCase();
- let complete=0;
+ const q=document.getElementById('search').value.toLowerCase();
+ let complete=0,decided=0;
 
- data.forEach((x,i)=>{
-  let r=calculate(x);
+ students.forEach((x,i)=>{
+  const r=calculate(x);
   if(r)complete++;
+  if(x.decision&&r)decided++;
+
+  const inp=(type,j,v)=>`<input type="number" min="0" max="100" step="1" value="${v??''}" onchange="editScore(${x.id},'${type}',${j},this.value)">`;
+
   if(x.name.toLowerCase().includes(q)){
-   let inp=(type,j,v)=>`<input type="number" min="0" max="100" step="1" value="${v??''}" onchange="edit(${x.id},'${type}',${j},this.value)">`;
    rows.innerHTML+=`<tr>
-   <td style="text-align:left">${esc(x.name)}</td><td>${x.target}</td>
-   <td>${inp('f',0,x.f[0])}</td><td>${inp('f',1,x.f[1])}</td><td>${inp('f',2,x.f[2])}</td>
+   <td style="text-align:left">${escapeHTML(x.name)}</td>
+   <td>${x.target}</td>
+   <td>${inp('f',0,x.f[0])}</td>
+   <td>${inp('f',1,x.f[1])}</td>
+   <td>${inp('f',2,x.f[2])}</td>
    <td>${r?r.naf.toFixed(2):'–'}</td>
-   <td>${inp('s',0,x.s[0])}</td><td>${inp('s',1,x.s[1])}</td><td>${inp('s',2,x.s[2])}</td>
+   <td>${inp('s',0,x.s[0])}</td>
+   <td>${inp('s',1,x.s[1])}</td>
+   <td>${inp('s',2,x.s[2])}</td>
    <td>${r?r.nas.toFixed(2):'–'}</td>
-   <td>–</td><td>–</td><td>–</td>
-   <td>${r?'Data lengkap':'Belum lengkap'}</td>
-   <td><button class="red" onclick="removeOne(${x.id})">Hapus</button></td>
+   <td>${inp('sts',0,x.sts)}</td>
+   <td>${inp('sas',0,x.sas)}</td>
+   <td><b>${r?r.nr:'–'}</b></td>
+   <td>${r?'Tersedia':'Belum lengkap'}</td>
    </tr>`;
   }
+
+  const fs=finalScore(x);
   checks.innerHTML+=`<tr>
-  <td>${i+1}</td><td>${esc(x.name)}</td><td>${x.target}</td><td>–</td>
-  <td><select onchange="decision(${x.id},this.value)">
-  <option value="">Pilih</option>
-  <option ${x.decision==='NAIK'?'selected':''}>NAIK</option>
-  <option ${x.decision==='TETAP'?'selected':''}>TETAP</option>
-  </select></td></tr>`;
+   <td>${i+1}</td><td style="text-align:left">${escapeHTML(x.name)}</td>
+   <td>${x.target}</td><td>${r?r.nr:'–'}</td>
+   <td>
+    <select onchange="setDecision(${x.id},this.value)">
+     <option value="">Pilih keputusan</option>
+     <option value="NAIKKAN 1" ${x.decision==='NAIKKAN 1'?'selected':''}>NAIKKAN 1</option>
+     <option value="PERTAHANKAN" ${x.decision==='PERTAHANKAN'?'selected':''}>PERTAHANKAN</option>
+    </select>
+   </td>
+   <td><b>${fs??'–'}</b></td>
+  </tr>`;
  });
- document.getElementById('count').textContent=data.length;
+
+ document.getElementById('count').textContent=students.length;
  document.getElementById('complete').textContent=complete;
- document.getElementById('generated').textContent=0;
- document.getElementById('oldAvg').textContent=data.length?(data.reduce((a,x)=>a+x.target,0)/data.length).toFixed(1):'0';
+ document.getElementById('decided').textContent=decided;
+ document.getElementById('oldAvg').textContent=students.length?
+ (students.reduce((a,x)=>a+x.target,0)/students.length).toFixed(1):'0';
 }
 
-function decision(id,v){let x=data.find(d=>d.id===id);x.decision=v}
-function removeOne(id){data=data.filter(x=>x.id!==id);render()}
-function removeAll(){if(confirm('Hapus seluruh data?')){data=[];render()}}
-
 function download(filename,rows){
- let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
- let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
- let url=URL.createObjectURL(blob);
- let a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=filename;a.click();
+ URL.revokeObjectURL(url);
 }
 
 function exportCSV(){
- let rows=[['Nama','NR Lama','F1','F2','F3','NAF','S1','S2','S3','NAS','STS Simulasi','SAS Simulasi','NR Simulasi']];
- data.forEach(x=>{
- let r=calculate(x);
- rows.push([x.name,x.target,...x.f,r?.naf.toFixed(2)??'',...x.s,r?.nas.toFixed(2)??'','','','']);
+ const rows=[['Nama','NR Lama','F1','F2','F3','NAF','S1','S2','S3','NAS','STS','SAS','NR Simulasi']];
+ students.forEach(x=>{
+  const r=calculate(x);
+  rows.push([x.name,x.target,...x.f,r?r.naf.toFixed(2):'',...x.s,r?r.nas.toFixed(2):'',x.sts,x.sas,r?r.nr:'']);
  });
- download('Katrol_Nilai_Simulasi.csv',rows);
+ download('Katrol_Nilai_V4.csv',rows);
 }
-function exportCheck(){
- let rows=[['No','Nama','NR Lama','NR Simulasi','Keputusan']];
- data.forEach((x,i)=>rows.push([i+1,x.name,x.target,'',x.decision]));
- download('Checklist_Rapor.csv',rows);
+
+function exportChecklist(){
+ const rows=[['No','Nama','NR Lama','NR Simulasi','Keputusan','NR Final']];
+ students.forEach((x,i)=>{
+  const r=calculate(x);
+  rows.push([i+1,x.name,x.target,r?r.nr:'',x.decision,finalScore(x)??'']);
+ });
+ download('Checklist_Keputusan.csv',rows);
 }
-function template(){
+
+function downloadTemplate(){
  download('Template_Siswa.csv',[['Nama Siswa','NR Lama'],['Siswa 1',85],['Siswa 2',90]]);
+}
+
+function clearAll(){
+ if(confirm('Hapus seluruh data?')){students=[];render()}
 }
 render();
 </script>
